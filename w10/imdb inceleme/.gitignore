@@ -1,0 +1,9 @@
+.DS_Store
+.venv/
+work/.venv/
+work/data/
+work/matplotlib/
+work/tf_cache/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
