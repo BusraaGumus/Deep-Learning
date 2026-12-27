@@ -83,7 +83,7 @@ print(f"Kullanılabilir TensorFlow aygıtları: {tf.config.list_physical_devices
 cells.append(nbf.v4.new_code_cell(r'''# Projede kullanılan temel paketlerin kurulu olup olmadığını ve sürümlerini kontrol ederiz.
 gerekli_paketler = [
     "tensorflow", "keras", "pandas", "numpy", "scikit-learn",
-    "matplotlib", "seaborn", "jupyter", "nbformat"
+    "matplotlib", "seaborn", "nbformat"
 ]
 
 paket_durumu = []
@@ -101,26 +101,45 @@ if (paket_df["Durum"] == "Eksik").any():
     raise RuntimeError("Eksik paket var. requirements.txt içindeki paketleri kurun.")
 print("Kütüphane kontrolü başarılı.")'''))
 
-cells.append(nbf.v4.new_markdown_cell(r"""## 2. Veri setini bulma ve yükleme
+cells.append(nbf.v4.new_markdown_cell(r"""## 2. IMDb verisini yükleme
 
-Kod önce kullanıcının `Downloads` klasöründeki `archive.zip` dosyasını arar. ZIP bulunmazsa aynı klasördeki `IMDB Dataset.csv` dosyasını dener. `pandas.read_csv` ZIP içindeki CSV'yi doğrudan okuyabildiği için orijinal arşiv açılmaz veya değiştirilmez."""))
+İlk çalıştırmada 50.000 film yorumunu [Kaggle’dan](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews) indiriyoruz. Keras, arşivin SHA-256 değerini kontrol ederek aynı veriyle çalıştığımızı doğrular. Sonraki çalıştırmalarda kayıtlı kopyayı kullanır.
 
-cells.append(nbf.v4.new_code_cell(r'''# Olası veri yolları sırayla kontrol edilir.
-aday_yollar = [
-    Path.home() / "Downloads" / "archive.zip",
-    Path.home() / "Downloads" / "IMDB Dataset.csv",
-    Path("../work/data/IMDB Dataset.csv"),  # Proje içindeki salt çalışma kopyası
-]
+Çevrimdışı çalışmak için orijinal ZIP dosyasını defteri çalıştırdığınız klasöre `imdb.zip` adıyla koyabilirsiniz."""))
 
-veri_yolu = next((yol for yol in aday_yollar if yol.exists()), None)
-if veri_yolu is None:
-    raise FileNotFoundError(
-        "IMDb veri seti bulunamadı. archive.zip veya IMDB Dataset.csv dosyasını Downloads klasörüne koyun."
-    )
+cells.append(nbf.v4.new_code_cell(r'''# Önce yerel arşive bak, yoksa Keras önbelleğini kullan.
+import hashlib
 
-# ZIP dosyasıysa sıkıştırma otomatik algılanır; orijinal dosyaya hiçbir yazma yapılmaz.
-df_orijinal = pd.read_csv(veri_yolu, compression="infer")
-print(f"Okunan kaynak: {veri_yolu}")
+adres = "https://www.kaggle.com/api/v1/datasets/download/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews"
+sha256 = "73a235bc5fc4df57bb5d517afa480fe6bfd4e2afc25dc5e5867fc87f2d25614d"
+veri_yolu = Path("imdb.zip")
+
+if veri_yolu.is_file():
+    with veri_yolu.open("rb") as dosya:
+        if hashlib.file_digest(dosya, "sha256").hexdigest() != sha256:
+            raise ValueError("imdb.zip beklenen arşivle eşleşmiyor. Orijinal Kaggle ZIP dosyasını kullanın.")
+else:
+    # Bazı Python kurulumlarında varsayılan SSL sertifika dosyası eksiktir.
+    import ssl
+    import certifi
+
+    sertifika_ekle = not ssl.get_default_verify_paths().cafile and "SSL_CERT_FILE" not in os.environ
+    if sertifika_ekle:
+        os.environ["SSL_CERT_FILE"] = certifi.where()
+    try:
+        veri_yolu = Path(keras.utils.get_file(
+            "imdb-50k-reviews.zip", origin=adres, file_hash=sha256, hash_algorithm="sha256"
+        ))
+    except Exception as hata:
+        raise RuntimeError(
+            "IMDb arşivi indirilemedi veya doğrulanamadı. Yukarıdaki Kaggle bağlantısından "
+            "orijinal ZIP dosyasını indirip çalışma klasörüne imdb.zip adıyla koyun."
+        ) from hata
+    finally:
+        if sertifika_ekle:
+            os.environ.pop("SSL_CERT_FILE", None)
+
+df_orijinal = pd.read_csv(veri_yolu)
 print(f"Veri boyutu: {df_orijinal.shape[0]:,} satır x {df_orijinal.shape[1]} sütun")
 display(df_orijinal.head(3))'''))
 

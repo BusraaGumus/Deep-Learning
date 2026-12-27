@@ -7,3 +7,5 @@ work/tf_cache/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+
+imdb.zip
