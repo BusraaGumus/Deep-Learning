@@ -4,10 +4,10 @@ AND kapısı yalnızca iki giriş de 1 olduğunda 1 üretir. Bu çalışmada tek
 
 ## Çalıştırma
 
-`w2` klasöründe aşağıdaki komutu çalıştırın. Python 3 dışında paket gerekmez.
+Repo ana klasöründe aşağıdaki komutu çalıştırın. Python 3 dışında paket gerekmez.
 
 ```sh
-python3 perceptron.py
+python3 perceptron_odev/perceptron.py
 ```
 
 ## Öğrenme kuralı

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -13,7 +15,9 @@ from tensorflow.keras import layers
 # 1. Veri Setini Yükleme ve Ön İşleme
 # =========================================================
 print("Veri seti yükleniyor...")
-df = pd.read_csv('diabetes_prediction_dataset.csv') 
+# Veriyi ve grafikleri bu dosyanın bulunduğu klasörde tutuyoruz.
+klasor = Path(__file__).resolve().parent
+df = pd.read_csv(klasor / 'diabetes_prediction_dataset.csv')
 
 # Kategorik sütunları One-Hot Encoding ile sayısal hale getirme / text değişkenini int e çevirir
 df_encoded = pd.get_dummies(df, columns=['gender', 'smoking_history'], drop_first=True)  #dropfirst ile bir kategoriyi düşürerek multicollinearityyi önleriz
@@ -138,6 +142,6 @@ ax3.set_title('Karmaşıklık Matrisi (Confusion Matrix)', fontsize=12)
 ax3.grid(False)
 
 plt.tight_layout()
-plt.savefig('deep_training_history.png', dpi=150)
+plt.savefig(klasor / 'deep_training_history.png', dpi=150)
 print("\nGörseller ve Karmaşıklık Matrisi 'deep_training_history.png' olarak başarıyla kaydedildi.")
 plt.show()

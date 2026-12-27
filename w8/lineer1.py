@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -16,7 +18,9 @@ from sklearn.ensemble import RandomForestRegressor
 # 1. Veri Setini Yükleme ve Özelliklerini İnceleme (EDA)
 # ==========================================
 print("Veri seti yükleniyor...")
-df = pd.read_csv('diabetes_prediction_dataset.csv')
+# Veriyi ve grafikleri bu dosyanın bulunduğu klasörde tutuyoruz.
+klasor = Path(__file__).resolve().parent
+df = pd.read_csv(klasor / 'diabetes_prediction_dataset.csv')
 
 print("\n" + "=" * 65)
 print("             VERİ SETİNİN TEMEL ÖZELLİKLERİ")
@@ -121,7 +125,7 @@ axes[1, 2].pie(
 axes[1, 2].set_title("Diyabet (Hedef Sınıf) Oranı", fontsize=11)
 
 fig_dist.tight_layout()
-fig_dist.savefig('dataset_distributions.png', dpi=150)
+fig_dist.savefig(klasor / 'dataset_distributions.png', dpi=150)
 print("İstatistiksel dağılım grafikleri 'dataset_distributions.png' olarak kaydedildi.\n")
 
 # ==========================================
@@ -140,7 +144,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 
 # ==========================================
-# 2. Farklı Regresyon Modellerinin Tanımlanması
+# 4. Farklı Regresyon Modellerinin Tanımlanması
 # ==========================================
 models = {
     "Linear Regression": LinearRegression(),
@@ -153,7 +157,7 @@ models = {
 }
 
 # ==========================================
-# 3. Modellerin Eğitimi ve Değerlendirilmesi
+# 5. Modellerin Eğitimi ve Değerlendirilmesi
 # ==========================================
 results = []
 trained_models = {}
@@ -197,7 +201,7 @@ print(results_df.to_string(index=False, justify='center', float_format='{:.4f}'.
 print("=" * 65)
 
 # ==========================================
-# 4. Sonuçların Görselleştirilmesi
+# 6. Sonuçların Görselleştirilmesi
 # ==========================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
 
@@ -238,6 +242,6 @@ for bar in bars:
     )
 
 plt.tight_layout()
-plt.savefig('regression_results.png', dpi=150)
+plt.savefig(klasor / 'regression_results.png', dpi=150)
 print("\nGrafik 'regression_results.png' olarak da kaydedildi.")
 plt.show()
